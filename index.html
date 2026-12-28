@@ -155,6 +155,33 @@ textarea{min-height:96px;resize:vertical}
 .slist .n svg{color:var(--acc)}
 .slist .tag{font-size:11px;border:1px solid var(--line);padding:1px 5px;color:var(--mute);margin-left:6px;font-weight:500}
 
+.reader{position:fixed;inset:0;z-index:15;background:#fff;display:flex;flex-direction:column}
+.rd-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.rd-top .x{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.rd-top h2{flex:1;font-size:18px;color:var(--acc)}
+.rd-top span{font-size:13px;color:var(--mute)}
+.rd-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rd-in{max-width:640px;margin:0 auto;padding:20px 20px 40px}
+.rd-h{font-size:14px;font-weight:700;color:var(--acc);margin:22px 0 8px;word-break:keep-all}
+.rd-v{font-family:"Nanum Myeongjo",serif;font-size:19px;line-height:1.95;margin:0;padding:2px 6px;border-radius:6px;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rd-v sup{font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:700;color:var(--acc);margin-right:6px;vertical-align:4px}
+.rd-v.sel{background:var(--gold-s);box-shadow:inset 0 -2px 0 var(--gold)}
+.rd-msg{text-align:center;color:var(--mute);padding:60px 0}
+.rd-tip{font-size:12px;color:var(--mute);margin-top:24px;text-align:center}
+.rd-ext{display:block;text-align:center;font-size:13px;color:var(--mute);margin-top:8px}
+.rd-sel{display:flex;gap:8px;padding:8px 12px;background:var(--gold-s);border-top:1px solid #ead9b8}
+.rd-sel button{min-height:44px;border-radius:10px;border:0;font-size:14px;font-weight:700}
+#rdSelBtn{flex:1;background:var(--gold);color:#fff}
+#rdSelClear{background:none;color:var(--mute);padding:0 12px}
+.rd-foot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.rd-foot button{min-height:52px;border-radius:12px;font-size:15px;font-weight:700}
+#rdPrev{border:1px solid var(--mid);background:#fff;color:var(--ink);padding:0 18px}
+#rdPrev:disabled{opacity:.35}
+#rdDone{border:0;background:var(--acc);color:#fff}
+#rdDone.on{background:var(--acc-s);color:var(--acc)}
+.rd-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;z-index:30;white-space:nowrap}
+button.read{border:0;background:none}
+
 .set{display:flex;flex-direction:column;gap:12px;margin-top:20px;max-width:560px}
 .set .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .set .row>*{flex:1 1 160px}
@@ -207,7 +234,7 @@ textarea{min-height:96px;resize:vertical}
       <div>
         <ul class="rows" id="todayRows"></ul>
         <div class="more" id="todayMore"></div>
-        <p class="note">‘읽기’를 누르면 대한성서공회 개역개정 본문이 그 장으로 열려요. 갓피플 성경의 개역개정과 같은 번역이에요.</p>
+        <p class="note">‘읽기’를 누르면 개역개정 본문이 앱 안에서 열려요(대한성서공회 본문, 갓피플과 같은 번역). 구절을 눌러 바로 말씀 노트에 담을 수 있어요.</p>
       </div>
       <div class="dark">
         <div class="lab"><span>오늘 마음에 담은 구절</span><a href="#notes">말씀 노트</a></div>
@@ -288,6 +315,14 @@ textarea{min-height:96px;resize:vertical}
   <a href="#notes" data-nav="notes">말씀 노트</a>
   <a href="#setup" data-nav="setup">설정</a>
 </nav>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
+  <div class="rd-top"><button class="x" type="button" id="rdClose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="rdTitle"></h2><span id="rdPos"></span></div>
+  <div class="rd-body" id="rdBody"><div class="rd-in"><div id="rdText"></div><a class="rd-ext" id="rdExt" target="_blank" rel="noopener">대한성서공회 개역개정에서 보기 ↗</a></div></div>
+  <div class="rd-sel" id="rdSel" hidden><button type="button" id="rdSelClear">취소</button><button type="button" id="rdSelBtn"></button></div>
+  <div class="rd-foot"><button type="button" id="rdPrev">이전</button><button type="button" id="rdDone"></button></div>
+</div>
+<div class="rd-toast" id="rdToast" hidden role="status"></div>
 
 <div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusText">
   <div class="fh"><button class="x" type="button" id="focusClose" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="focusPos"></span><span style="width:44px"></span></div>
@@ -516,7 +551,7 @@ function renderToday() {
     return `<li class="${d ? "done" : ""}">
       <button class="chk" type="button" data-k="${esc(k)}" aria-pressed="${d}" aria-label="${esc(label(k))} 읽음" ${preview ? "disabled" : ""}><span>${d ? CHECK : ""}</span></button>
       <span class="t">${esc(label(k))}${ex}</span>
-      <a class="read" href="${esc(readUrl(k))}" target="_blank" rel="noopener">읽기 ${ARROW}</a></li>`;
+      ${window.BIBLE_API ? `<button class="read" type="button" data-open="${esc(k)}">읽기</button>` : `<a class="read" href="${esc(readUrl(k))}" target="_blank" rel="noopener">읽기 ${ARROW}</a>`}</li>`;
   }).join("");
   const other = p.type === "w" ? "t" : "w";
   $("todayMore").innerHTML = preview ? "" : `
@@ -590,6 +625,76 @@ function renderNotes() {
       <button type="button" data-del="${esc(id)}">${S.delAsk === id ? "정말 지울까요? 한 번 더 누르세요" : "지우기"}</button></div></li>`;
   }).join("") : `<li class="empty">아직 담은 구절이 없어요.<br>오늘 화면에서 마음에 닿은 구절을 붙여넣어 보세요.</li>`;
 }
+
+// ---------- 본문 읽기 (앱 안에서, 휴대폰 크기로) ----------
+const RD = { list: [], i: 0, sel: new Set(), data: null, err: "" };
+const chCacheKey = (k) => `${KEY}-ch-${k}`;
+function openReader(k, list) {
+  RD.list = list && list.includes(k) ? list : [k]; RD.i = RD.list.indexOf(k);
+  $("reader").hidden = false; document.body.style.overflow = "hidden";
+  loadChapter();
+}
+function closeReader() { $("reader").hidden = true; document.body.style.overflow = ""; render(); }
+function loadChapter() {
+  const k = RD.list[RD.i]; RD.sel = new Set(); RD.err = ""; RD.data = null;
+  try { const c = localStorage.getItem(chCacheKey(k)); if (c) RD.data = JSON.parse(c); } catch (e) {}
+  renderReader(); $("rdBody").scrollTop = 0;
+  if (RD.data) return;
+  const [b, c] = split(k);
+  fetch(`${API}?k=${encodeURIComponent(APIKEY)}&a=ch&b=${b}&c=${c}`).then((r) => r.json()).then((j) => {
+    if (!j.ok) throw new Error(j.error);
+    try { localStorage.setItem(chCacheKey(k), JSON.stringify(j.ch)); } catch (e) {}
+    if (RD.list[RD.i] === k) { RD.data = j.ch; renderReader(); }
+  }).catch(() => { if (RD.list[RD.i] === k) { RD.err = "본문을 불러오지 못했어요."; renderReader(); } });
+}
+function selRef() {
+  const k = RD.list[RD.i], [c, n] = split(k), vs = [...RD.sel].sort((a, b) => a - b);
+  if (!vs.length) return "";
+  const cont = vs[vs.length - 1] - vs[0] === vs.length - 1;
+  return `${byCode[c].name} ${n}:${vs.length === 1 ? vs[0] : cont ? vs[0] + "-" + vs[vs.length - 1] : vs.join(",")}`;
+}
+function renderReader() {
+  if ($("reader").hidden) return;
+  const k = RD.list[RD.i], [c] = split(k), done = (S.reads[todayStr()] || []).includes(k);
+  $("reader").dataset.t = byCode[c].wis ? "w" : "t";
+  $("rdTitle").textContent = label(k);
+  $("rdPos").textContent = RD.list.length > 1 ? `${RD.i + 1} / ${RD.list.length}` : "";
+  $("rdExt").href = readUrl(k);
+  $("rdText").innerHTML = RD.err ? `<p class="rd-msg">${esc(RD.err)}<br><button class="btn" type="button" id="rdRetry">다시 불러오기</button></p>`
+    : !RD.data ? `<p class="rd-msg">본문을 불러오는 중…</p>`
+    : RD.data.map((x) => x.h ? `<h3 class="rd-h">${esc(x.h)}</h3>`
+      : `<p class="rd-v${RD.sel.has(x.v) ? " sel" : ""}" data-v="${x.v}"><sup>${x.v}</sup>${esc(x.t)}</p>`).join("")
+      + `<p class="rd-tip">구절을 누르면 골라져요. 고른 구절은 아래 버튼으로 말씀 노트에 담겨요.</p>`;
+  const n = RD.sel.size;
+  $("rdSel").hidden = !n;
+  $("rdSelBtn").textContent = n ? `${selRef()} 담기` : "";
+  $("rdPrev").disabled = RD.i === 0;
+  const last = RD.i === RD.list.length - 1;
+  $("rdDone").textContent = done ? (last ? "다 읽었어요 · 닫기" : "다음 장으로") : last ? "읽었어요 ✓" : "읽었어요 ✓ 다음 장";
+  $("rdDone").classList.toggle("on", done);
+}
+function readerDone() {
+  const k = RD.list[RD.i], d = todayStr();
+  if (!(S.reads[d] || []).includes(k) && d >= S.settings.start) toggleRead(k);
+  if (RD.i < RD.list.length - 1) { RD.i++; loadChapter(); } else closeReader();
+}
+function readerSave() {
+  if (!RD.data || !RD.sel.size) return;
+  const text = RD.data.filter((x) => x.v && RD.sel.has(x.v)).map((x) => x.t).join(" ");
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const v = { text, ref: selRef(), date: todayStr(), at: Date.now(), counts: {} };
+  S.verses[id] = v; save(`verses/${id}`, v);
+  RD.sel = new Set(); renderReader();
+  const t = $("rdToast"); t.textContent = `${v.ref} · 말씀 노트에 담았어요`; t.hidden = false;
+  clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 2200);
+}
+document.addEventListener("click", (e) => {
+  const p = e.target.closest(".rd-v");
+  if (!p || !$("reader").contains(p)) return;
+  const v = Number(p.dataset.v);
+  if (RD.sel.has(v)) RD.sel.delete(v); else RD.sel.add(v);
+  renderReader();
+});
 
 // ---------- 반복해서 보기 ----------
 function renderFocus() {
@@ -744,6 +849,13 @@ document.addEventListener("click", (e) => {
     const d = $("overDate").value; if (!d) return $("overDate").focus();
     S.settings = { ...S.settings, over: { ...S.settings.over, [d]: $("overType").value } }; $("overDate").value = ""; return saveSettings();
   }
+  if (t.dataset.open) { const day = todayStr() < S.settings.start ? S.settings.start : todayStr(); return openReader(t.dataset.open, plan(day).keys); }
+  if (t.id === "rdClose") return closeReader();
+  if (t.id === "rdPrev") { if (RD.i > 0) { RD.i--; loadChapter(); } return; }
+  if (t.id === "rdDone") return readerDone();
+  if (t.id === "rdRetry") return loadChapter();
+  if (t.id === "rdSelBtn") return readerSave();
+  if (t.id === "rdSelClear") { RD.sel = new Set(); return renderReader(); }
   if (t.id === "focusClose") return closeFocus();
   if (t.id === "focusPrev") { S.focus--; return renderFocus(); }
   if (t.id === "focusNext") { S.focus++; return renderFocus(); }
@@ -756,6 +868,7 @@ document.addEventListener("click", (e) => {
   }
 });
 addEventListener("keydown", (e) => {
+  if (!$("reader").hidden) { if (e.key === "Escape") closeReader(); return; }
   if ($("focus").hidden) return;
   if (e.key === "Escape") closeFocus();
   if (e.key === "ArrowLeft") { S.focus--; renderFocus(); }
