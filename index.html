@@ -641,7 +641,7 @@ function loadChapter() {
   renderReader(); $("rdBody").scrollTop = 0;
   if (RD.data) return;
   const [b, c] = split(k);
-  fetch(`${API}?k=${encodeURIComponent(APIKEY)}&a=ch&b=${b}&c=${c}`).then((r) => r.json()).then((j) => {
+  fetch(`${API}?k=${encodeURIComponent(APIKEY)}&a=ch&b=${b}&n=${c}`).then((r) => r.json()).then((j) => {
     if (!j.ok) throw new Error(j.error);
     try { localStorage.setItem(chCacheKey(k), JSON.stringify(j.ch)); } catch (e) {}
     if (RD.list[RD.i] === k) { RD.data = j.ch; renderReader(); }
