@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<script>window.BIBLE_API = "https://script.google.com/macros/s/AKfycbzICFrBb-LoWbifJNtRO1a93hBM2rIpYEj5RsNGTtgAL0UPU9Bwbc_pJaBpOgIEQ-Nl/exec"; window.BIBLE_BUILD = "20261229073448";</script>
+<script>window.BIBLE_API = "https://script.google.com/macros/s/AKfycbzICFrBb-LoWbifJNtRO1a93hBM2rIpYEj5RsNGTtgAL0UPU9Bwbc_pJaBpOgIEQ-Nl/exec"; window.BIBLE_BUILD = "20261229073535";</script>
 <title>매일 말씀 · 성경 읽기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,7 @@ button{cursor:pointer}
 .tabs a[aria-current=page]{color:var(--ink);font-weight:900;box-shadow:inset 0 -3px 0 var(--tong)}
 .sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--mid);display:inline-block}
+.reload{border:1px solid var(--line,#e5e5e5);background:#fff;color:var(--ink,#222);width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;margin-left:8px;padding:0}.reload:active{transform:rotate(-90deg)}
 .sync[data-s=ok] i{background:var(--wis)}.sync[data-s=error] i,.sync[data-s=full] i{background:#c0392b}
 
 main{max-width:1080px;margin:0 auto;padding:28px 20px 120px}
@@ -196,7 +197,7 @@ button.read{border:0;background:none}
   .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
   .bnav a{min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--mute);font-size:14px;font-weight:500}
   .bnav a[aria-current=page]{color:var(--tong);font-weight:900}
-  .top .in{padding:calc(10px + env(safe-area-inset-top)) 20px 10px}
+  .top .in{padding:calc(10px + env(safe-area-inset-top)) 20px 10px}.top .reload{margin-left:auto}
   main{padding:20px 16px 110px}
   .plan2{grid-template-columns:minmax(0,1fr);gap:8px}
   .plan2 .v{font-size:19px}
@@ -221,6 +222,7 @@ button.read{border:0;background:none}
     <a href="#setup" data-nav="setup">설정</a>
   </nav>
   <span class="sync" id="sync" data-s="local"><i></i><span>불러오는 중</span></span>
+  <button type="button" class="reload" id="reloadBtn" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
 </div></header>
 
 <main>
@@ -867,6 +869,12 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { S.focus++; renderFocus(); }
 });
 $("startDate").addEventListener("change", (e) => { if (e.target.value) { S.settings = { ...S.settings, start: e.target.value }; saveSettings(); } });
+
+// 새로고침 버튼: 새 화면을 받아 오고 기록도 다시 불러와요
+$("reloadBtn").addEventListener("click", () => {
+  const q = new URLSearchParams(location.search); q.set("v", Date.now());
+  location.replace(location.pathname + "?" + q + location.hash);
+});
 
 // 새 버전이 올라오면 저절로 새로고침
 if (window.BIBLE_BUILD) {
